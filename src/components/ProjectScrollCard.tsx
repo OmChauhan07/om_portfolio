@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform, useSpring } from "motion/react";
 import { 
   ExternalLink, 
   Github, 
@@ -48,20 +48,26 @@ export function ProjectScrollCard({
     target: containerRef,
     offset: [`start ${topOffset}px`, "end end"],
   });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 32,
+    mass: 0.25,
+    restDelta: 0.001,
+  });
 
   // Slide-up transform: 100% (hidden at bottom) -> 0% (covering the landing image)
   // 0.0 -> 0.10: detail card stays at 100% so user first sees the whole landing page image
   // 0.10 -> 0.60: detail card slides up to 0% to cover the whole image
   // 0.60 -> 1.0: detail card remains fully covering the landing page image
   const scrollYTransform = useTransform(
-    scrollYProgress,
+    smoothProgress,
     [0.10, 0.60],
     ["100%", "0%"]
   );
 
   // Text blur: 14px -> 0px as user scrolls
   const scrollBlur = useTransform(
-    scrollYProgress,
+    smoothProgress,
     [0.12, 0.58],
     [14, 0]
   );
@@ -72,14 +78,14 @@ export function ProjectScrollCard({
 
   // Text & content opacity: 0.15 -> 1
   const opacityTransform = useTransform(
-    scrollYProgress,
+    smoothProgress,
     [0.10, 0.52],
     [0.15, 1]
   );
 
   // Vertical lift for inner typography
   const textYTransform = useTransform(
-    scrollYProgress,
+    smoothProgress,
     [0.12, 0.60],
     [28, 0]
   );
@@ -105,14 +111,14 @@ export function ProjectScrollCard({
   return (
     <div
       ref={containerRef}
-      className="relative w-full min-h-[175vh] mb-16 last:mb-0"
+      className="project-scroll-card relative w-full min-h-[130vh] mb-16 last:mb-0"
       style={{
         zIndex: index + 10,
       }}
     >
       {/* Sticky Frame */}
       <div
-        className="sticky w-full rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden transition-all duration-300"
+        className="project-scroll-frame sticky w-full rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden transition-all duration-300"
         style={{
           top: `${topOffset}px`,
           aspectRatio: "1203 / 753",
@@ -121,7 +127,7 @@ export function ProjectScrollCard({
         {/* ============================================================== */}
         {/* BASE LAYER: Safari Browser Card Preview                        */}
         {/* ============================================================== */}
-        <div className="absolute inset-0 w-full h-full select-none overflow-hidden">
+        <div className="project-scroll-preview absolute inset-0 w-full h-full select-none overflow-hidden">
           <a
             href={targetRedirectUrl}
             target="_blank"
@@ -160,7 +166,7 @@ export function ProjectScrollCard({
         {/* which covers the whole landing page img                        */}
         {/* ============================================================== */}
         <motion.div
-          className="absolute inset-0 w-full h-full bg-surface border-t border-border-subtle shadow-2xl flex flex-col overflow-y-auto scrollbar-thin z-20 rounded-2xl md:rounded-3xl"
+          className="project-scroll-details absolute inset-0 w-full h-full bg-surface border-t border-border-subtle shadow-2xl flex flex-col overflow-y-auto scrollbar-thin z-20 rounded-2xl md:rounded-3xl"
           style={{
             y,
           }}
@@ -191,7 +197,7 @@ export function ProjectScrollCard({
 
           {/* Sliding Content Container with Blur to Normal Transition */}
           <motion.div
-            className="p-6 sm:p-8 md:p-12 flex flex-col flex-1 justify-between gap-8 will-change-[transform,filter,opacity]"
+            className="project-scroll-copy p-6 sm:p-8 md:p-12 flex flex-col flex-1 justify-between gap-8 will-change-[transform,filter,opacity]"
             style={{
               filter,
               opacity,

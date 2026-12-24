@@ -1,6 +1,5 @@
 import { motion, useScroll, useTransform, AnimatePresence } from "motion/react";
 import React, { useState, useEffect, useMemo, cloneElement, useRef } from "react";
-import BlurText from "./components/BlurText";
 import TextType from "./components/TextType";
 import { MagicCard, GlobalSpotlight } from "./components/MagicCard";
 import ShapeGrid from "./components/ShapeGrid";
@@ -446,7 +445,10 @@ function GitHubActivity({ glowColor }: { glowColor: string }) {
 export default function App() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
-  const [hasEntered, setHasEntered] = useState(false);
+  // Keep the portfolio content visible on first load; the splash gate hid the page
+  // until a visitor scrolled, which made the hero inaccessible on touch devices.
+  const [hasEntered, setHasEntered] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Transition into content when scrolled
   useEffect(() => {
@@ -561,9 +563,12 @@ export default function App() {
 
           {/* Navigation */}
           <nav className="fixed top-0 w-full bg-background/80 backdrop-blur-md border-b border-border-subtle z-50">
-            <div className="max-w-[1024px] mx-auto px-6 h-16 flex items-center justify-between">
+            <div className="max-w-[1024px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
               <a href="#" className="font-display font-bold text-xl tracking-tight">Om Chauhan</a>
-              <div className="hidden md:flex gap-8 items-center">
+              <div className="hidden lg:flex gap-8 items-center">
+                <a href="#about" className="text-sm font-medium hover:text-primary transition-colors">About</a>
+                <a href="#experience" className="text-sm font-medium hover:text-primary transition-colors">Experience</a>
+                <a href="#skills" className="text-sm font-medium hover:text-primary transition-colors">Skills</a>
                 <a href="#work" className="text-sm font-medium hover:text-primary transition-colors">Work</a>
                 <a href="#contact" className="text-sm font-medium hover:text-primary transition-colors">Contact</a>
                 <a
@@ -581,7 +586,25 @@ export default function App() {
                   duration={450}
                 />
               </div>
+              <button
+                type="button"
+                className="lg:hidden btn-secondary px-3 py-2 text-sm"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-navigation"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+              >
+                {mobileMenuOpen ? "Close" : "Menu"}
+              </button>
             </div>
+            {mobileMenuOpen && (
+              <div id="mobile-navigation" className="lg:hidden border-t border-border-subtle bg-background px-4 py-3 grid grid-cols-2 gap-2">
+                {[['About', '#about'], ['Experience', '#experience'], ['Skills', '#skills'], ['Work', '#work'], ['Contact', '#contact']].map(([label, href]) => (
+                  <a key={href} href={href} onClick={() => setMobileMenuOpen(false)} className="px-3 py-2 text-sm hover:bg-surface">{label}</a>
+                ))}
+                <a href="/Om_Chauhan_Resume.pdf" download="Om_Chauhan_Resume.pdf" className="px-3 py-2 text-sm text-primary font-semibold">Download resume</a>
+                <div className="px-2"><AnimatedThemeToggler theme={theme} onThemeChange={setTheme} className="p-2 bg-surface border border-border-subtle text-text-primary" duration={450} /></div>
+              </div>
+            )}
           </nav>
           <ScrollProgress className="top-[64px] bg-neutral-900 dark:bg-white" />
 
@@ -593,14 +616,11 @@ export default function App() {
               viewport={{ once: true }}
               variants={sectionVariants}
               className="max-w-3xl mb-huge"
+              id="about"
             >
-              <BlurText
-                text="Hi, I'm Om Chauhan."
-                delay={150}
-                animateBy="words"
-                direction="top"
-                className="text-5xl md:text-6xl lg:text-7xl mb-8 leading-[1.1] font-display font-bold"
-              />
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl mb-8 leading-[1.1] font-display font-bold tracking-tight">
+                Hi, I&apos;m Om Chauhan.
+              </h1>
               <p className="text-xl text-text-secondary mb-10 max-w-2xl leading-relaxed">
                 I turn business ideas into digital solutions.
                 Building websites and custom applications that work for you.
@@ -621,6 +641,47 @@ export default function App() {
                 <a href="#contact" className="text-sm font-semibold text-text-secondary hover:text-primary transition-colors px-2 py-3">
                   Get in Touch
                 </a>
+              </div>
+            </motion.section>
+
+            <motion.section
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={sectionVariants}
+              className="mb-huge relative"
+              id="experience"
+            >
+              <h2 className="text-3xl md:text-4xl mb-8">Experience & Education</h2>
+              <div className="grid lg:grid-cols-2 gap-6">
+                <div className="card-default">
+                  <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary font-bold mb-5">Experience</p>
+                  <article className="border-l-2 border-primary pl-4 mb-6">
+                    <h3 className="font-bold text-lg">Data Analysis Intern</h3>
+                    <p className="text-sm text-text-secondary">Elevance Skills · May–June 2026</p>
+                    <p className="text-sm text-text-secondary mt-2">Cleaned and analyzed operational data, then built Pandas and Streamlit dashboards to visualize trends and surface team insights.</p>
+                    <p className="text-xs font-mono text-text-tertiary mt-2">NumPy · Pandas · Matplotlib · Seaborn · Plotly · Streamlit</p>
+                  </article>
+                  <article className="border-l-2 border-primary pl-4">
+                    <h3 className="font-bold text-lg">Data Science Intern</h3>
+                    <p className="text-sm text-text-secondary">Cognifyz Technologies · April–May 2025</p>
+                    <p className="text-sm text-text-secondary mt-2">Cleaned and preprocessed datasets, engineered features, and trained and cross-validated Scikit-learn models with 85% accuracy.</p>
+                    <p className="text-xs font-mono text-text-tertiary mt-2">NumPy · Pandas · Matplotlib · Seaborn · Scikit-learn</p>
+                  </article>
+                </div>
+                <div className="card-default">
+                  <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary font-bold mb-5">Education & Recognition</p>
+                  <article className="mb-5">
+                    <h3 className="font-bold">B.Tech, Information Technology</h3>
+                    <p className="text-sm text-text-secondary">CHARUSAT · July 2024–Present · CGPA 7.14/10</p>
+                  </article>
+                  <article className="mb-5">
+                    <h3 className="font-bold">Diploma, Computer Engineering</h3>
+                    <p className="text-sm text-text-secondary">D A Degree Engineering and Technology (GTU) · May 2021–June 2024 · CGPA 8.00/10</p>
+                  </article>
+                  <p className="text-sm text-text-secondary"><strong className="text-text-primary">3× National Hackathon Finalist</strong> — Odoo × SPIT (2025), Odoo × CGC Mohali (2025), and Odoo × GVP (2025).</p>
+                  <p className="text-xs text-text-tertiary mt-3">freeCodeCamp Python · IBM Machine Learning Professional Certificate · AWS Cloud Development</p>
+                </div>
               </div>
             </motion.section>
 
@@ -676,6 +737,21 @@ export default function App() {
                   fadeOut
                   ariaLabel="Skills & Technologies - Row 2"
                 />
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-4">
+                  {[
+                    ['Languages', 'Python · JavaScript · SQL · HTML5 · CSS3'],
+                    ['Web', 'React.js · Django · FastAPI · Node.js · Express.js'],
+                    ['AI, ML & Data', 'Google GenAI · Pandas · NumPy · Scikit-learn · Matplotlib · Seaborn · Plotly · Streamlit'],
+                    ['Databases & Cloud', 'PostgreSQL · MongoDB · pgvector · Object Storage'],
+                    ['AI Systems', 'CrewAI · Generative AI · Async Processing'],
+                    ['Tools', 'Git · GitHub · Jupyter · Chromium · Electron · Flask · NLTK · Sumy']
+                  ].map(([group, items]) => (
+                    <div key={group} className="p-4 border border-border-subtle bg-surface min-w-0">
+                      <h3 className="text-xs font-mono uppercase tracking-wider text-primary mb-2">{group}</h3>
+                      <p className="text-sm text-text-secondary leading-relaxed">{items}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </motion.section>
 

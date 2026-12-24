@@ -66,17 +66,22 @@
     line-height: 1.8;
   }
 
-  /* Hide right side scrollbar while retaining page scrollability */
   html, body {
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
   ::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Opera */
-    width: 0px;
-    height: 0px;
-    background: transparent;
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-background);
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -91,6 +96,55 @@
   /* Avatars only full rounded */
   .avatar {
     border-radius: 9999px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .project-scroll-card {
+    min-height: 0;
+    margin-bottom: 2rem;
+  }
+
+  .project-scroll-frame {
+    position: relative;
+    top: auto !important;
+    aspect-ratio: 4 / 3 !important;
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  .project-scroll-preview {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    height: auto;
+  }
+
+  .project-scroll-details {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    transform: none !important;
+  }
+
+  .project-scroll-copy {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
