@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform, AnimatePresence } from "motion/react";
+import { motion, useTransform, AnimatePresence } from "motion/react";
 import React, { useState, useEffect, useMemo, cloneElement, useRef } from "react";
 import TextType from "./components/TextType";
 import { MagicCard, GlobalSpotlight } from "./components/MagicCard";
@@ -443,22 +443,20 @@ function GitHubActivity({ glowColor }: { glowColor: string }) {
 }
 
 export default function App() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollY } = useScroll();
-  // Keep the portfolio content visible on first load; the splash gate hid the page
-  // until a visitor scrolled, which made the hero inaccessible on touch devices.
-  const [hasEntered, setHasEntered] = useState(true);
+  const [hasEntered, setHasEntered] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Transition into content when scrolled
   useEffect(() => {
-    const unsubscribe = scrollY.on("change", (latest) => {
-      if (latest > 50 && !hasEntered) {
-        setHasEntered(true);
-      }
-    });
-    return () => unsubscribe();
-  }, [scrollY, hasEntered]);
+    if (hasEntered) return;
+
+    const enterPortfolio = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.key === "Tab") return;
+      setHasEntered(true);
+    };
+
+    window.addEventListener("keydown", enterPortfolio);
+    return () => window.removeEventListener("keydown", enterPortfolio);
+  }, [hasEntered]);
 
   const activityRef = useRef<HTMLDivElement>(null);
   const skillsRef = useRef<HTMLDivElement>(null);
@@ -490,11 +488,14 @@ export default function App() {
   const glowColor = theme === 'dark' ? '255, 255, 255' : '0, 0, 0';
 
   return (
-    <div ref={containerRef} className={`bg-background relative transition-colors duration-300 ${!hasEntered ? 'min-h-[110vh]' : ''}`}>
+    <div className={`bg-background relative transition-colors duration-300 ${!hasEntered ? 'min-h-screen' : ''}`}>
       <AnimatePresence mode="wait">
         {!hasEntered && (
           <motion.div
             key="splash"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="splash-title"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 1.05, filter: "blur(10px)" }}
             transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
@@ -518,7 +519,7 @@ export default function App() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
               >
-                <h1 className="text-6xl sm:text-8xl md:text-9xl font-display font-bold tracking-tighter text-text-primary px-4 border-l-4 border-primary">
+                <h1 id="splash-title" className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-display font-bold tracking-tighter text-text-primary px-4 border-l-4 border-primary">
                   <TextType
                     text={["Om Chauhan"]}
                     typingSpeed={100}
@@ -527,14 +528,16 @@ export default function App() {
                     cursorCharacter="_"
                   />
                 </h1>
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.5 }}
-                  transition={{ delay: 0.6, duration: 1 }}
-                  className="text-[10px] uppercase tracking-[0.5em] mt-8 font-bold text-text-tertiary"
+                <motion.button
+                  type="button"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.1, duration: 0.45 }}
+                  onClick={() => setHasEntered(true)}
+                  className="mt-8 inline-flex min-h-12 items-center justify-center border border-border-medium bg-surface/80 px-5 py-3 text-xs font-mono font-bold uppercase tracking-[0.16em] text-text-primary transition-colors hover:bg-primary hover:text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                 >
-                  Scroll Down
-                </motion.p>
+                  Press any key or tap to enter
+                </motion.button>
               </motion.div>
             </div>
           </motion.div>
@@ -545,6 +548,8 @@ export default function App() {
       <motion.div
         initial={false}
         animate={hasEntered ? { opacity: 1, y: 0 } : { opacity: 0.05, y: 20 }}
+        aria-hidden={!hasEntered}
+        inert={!hasEntered}
         transition={{ duration: 0.8, ease: "easeOut" }}
       >
         <div className={hasEntered ? "min-h-screen" : "h-screen overflow-hidden"}>
